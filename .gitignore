@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────────────────
+# Battery Australia — WordPress repo .gitignore
+# ─────────────────────────────────────────────────────────────────────────
+# Tracked: WP core, our theme (battery-australia), our plugin
+#          (battery-bookings), config samples.
+# Ignored: secrets, third-party plugins (reinstallable), default themes,
+#          user uploads, caches, build artefacts, OS / IDE junk.
+
+# ── Secrets & local config ──
+wp-config.php
+.env
+.env.local
+.env.*.local
+
+# ── User-generated content ──
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/wflogs/
+wp-content/debug.log
+wp-content/*.log
+
+# ── WC dynamic data ──
+wp-content/plugins/woocommerce/.maxmind/
+wp-content/plugins/woocommerce/logs/
+
+# ── Third-party plugins (reinstall via: wp plugin install <slug> --activate) ──
+wp-content/plugins/akismet/
+wp-content/plugins/hello.php
+wp-content/plugins/woocommerce/
+wp-content/plugins/woocommerce-gateway-stripe/
+wp-content/plugins/woocommerce-paypal-payments/
+wp-content/plugins/wordpress-seo/
+
+# ── Default WP themes (we use battery-australia) ──
+wp-content/themes/twentytwentythree/
+wp-content/themes/twentytwentyfour/
+wp-content/themes/twentytwentyfive/
+
+# ── Build artefacts ──
+node_modules/
+vendor/
+*.css.map
+*.js.map
+.sass-cache/
+
+# ── OS / editor junk ──
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ── IDE / tooling ──
+.vscode/
+.idea/
+.claude/
+.cursor/
+
+# ── Migration artefacts ──
+*.sql
+*.sql.gz
+*.tar.gz
+
+# ── Log files anywhere ──
+*.log
