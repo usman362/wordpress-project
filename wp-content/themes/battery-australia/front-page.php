@@ -1,24 +1,48 @@
-<?php if ( ! defined( 'ABSPATH' ) ) { exit; } get_header(); ?>
+<?php
+/**
+ * Home page template.
+ *
+ * All copy is editable from Pages → Home (assigned as the static front page).
+ * Field groups are registered in inc/acf-fields.php.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+get_header();
+
+$home_id = (int) get_option( 'page_on_front' );
+
+/** Parse "icon|text" lines from a textarea field. Returns [['icon'=>..,'text'=>..], ...] */
+$parse_trust = static function ( string $raw ): array {
+	$out = [];
+	foreach ( preg_split( "/\r?\n/", $raw ) ?: [] as $line ) {
+		$line = trim( $line );
+		if ( $line === '' ) { continue; }
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		$out[] = [ 'icon' => $parts[0] ?? '', 'text' => $parts[1] ?? '' ];
+	}
+	return $out;
+};
+
+$hero_sub_html   = (string) ba_field( 'hero_sub',     $home_id );
+$intro_body_html = (string) ba_field( 'intro_body',   $home_id );
+$intro_image_url = (string) ba_field( 'intro_image',  $home_id, 'https://batteryaustralia.com.au/wp-content/uploads/2025/06/Battery-Photo.png' );
+$trust_items     = $parse_trust( (string) ba_field( 'trust_items', $home_id ) );
+?>
 
 <?php /* ── HERO ───────────────────────────────────────────── */ ?>
 <section class="hero">
   <div class="container">
     <div class="hero-content">
       <div class="avail-badge">
-        <span class="avail-dot"></span> Technician Available Now &mdash; Brisbane &amp; Gold Coast
+        <span class="avail-dot"></span> <?php echo esc_html( ba_field( 'hero_badge', $home_id ) ); ?>
       </div>
       <div style="margin-bottom:12px"></div>
-      <h1>Car Battery and Truck Battery<br><span>Delivered &amp; Fitted</span></h1>
-      <p class="hero-sub">
-        Stuck or stranded in Brisbane? Our mobile battery service comes directly to you &mdash;
-        <strong style="color:#fff">no towing, no workshop wait.</strong>
-        Most jobs done in under 60 minutes.
-      </p>
+      <h1><?php echo esc_html( ba_field( 'hero_h1', $home_id ) ); ?><br><span><?php echo esc_html( ba_field( 'hero_h1_red', $home_id ) ); ?></span></h1>
+      <div class="hero-sub"><?php echo wp_kses_post( $hero_sub_html ); ?></div>
       <div class="hero-actions">
         <a href="tel:<?php echo esc_attr( ba_setting( 'phone_intl' ) ); ?>" class="btn btn-primary btn-lg">📞 <?php echo esc_html( ba_setting( 'phone_intl' ) ); ?></a>
-        <a href="<?php echo esc_url( ba_url( 'contact' ) ); ?>" class="btn btn-outline-white btn-lg">Get a Quote Online</a>
+        <a href="<?php echo esc_url( ba_url( 'contact' ) ); ?>" class="btn btn-outline-white btn-lg"><?php echo esc_html( ba_field( 'hero_cta_sec', $home_id ) ); ?></a>
       </div>
-      <p style="color:rgba(255,255,255,.6);font-size:13px">✓ 24/7 Roadside Assistance &nbsp;|&nbsp; ✓ No Call-Out Fees &nbsp;|&nbsp; ✓ 3-Year Warranty</p>
+      <p style="color:rgba(255,255,255,.6);font-size:13px"><?php echo esc_html( ba_field( 'hero_trust', $home_id ) ); ?></p>
     </div>
   </div>
 </section>
@@ -26,7 +50,7 @@
 <?php /* ── BATTERY FINDER ──────────────────────────────────── */ ?>
 <section class="finder-section" id="battery-finder">
   <div class="finder-inner">
-    <h2 class="finder-title">Find Your <span>Battery</span></h2>
+    <h2 class="finder-title"><?php echo esc_html( ba_field( 'finder_title', $home_id ) ); ?> <span><?php echo esc_html( ba_field( 'finder_title_red', $home_id ) ); ?></span></h2>
     <form class="finder-form" action="<?php echo esc_url( ba_url( 'search' ) ); ?>" method="GET" id="finder-form">
       <input type="hidden" name="post_type" value="product">
       <div class="finder-field">
@@ -61,19 +85,10 @@
 <?php /* ── TRUST STRIP ────────────────────────────────────── */ ?>
 <div class="trust-strip">
   <div class="trust-strip-inner">
-    <?php foreach ( [
-      [ '🚐', 'Fully Equipped Van' ],
-      [ '📅', '365 Day Service' ],
-      [ '⚡', '60 Min Or Less' ],
-      [ '💰', 'No Call Out Fees' ],
-      [ '🏠', 'Local Family Business' ],
-      [ '🏆', 'Best Prices' ],
-      [ '🛡️', '3-Year Warranty' ],
-      [ '✅', 'No Memberships' ],
-    ] as $t ) : ?>
+    <?php foreach ( $trust_items as $t ) : ?>
     <div class="trust-item">
-      <span><?php echo esc_html( $t[0] ); ?></span>
-      <span><?php echo esc_html( $t[1] ); ?></span>
+      <span><?php echo esc_html( $t['icon'] ); ?></span>
+      <span><?php echo esc_html( $t['text'] ); ?></span>
     </div>
     <?php endforeach; ?>
   </div>
@@ -84,19 +99,17 @@
   <div class="container">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center">
       <div>
-        <span class="eyebrow">Car Battery Replacement Brisbane</span>
-        <p style="font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--blue);margin-bottom:10px">24/7 Experienced Technicians available</p>
-        <h2 class="section-title" style="color:var(--red);margin-bottom:20px">AFFORDABLE BATTERY REPLACEMENT IN BRISBANE WITH PREMIUM QUALITY BATTERIES</h2>
-        <p style="font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:16px">Stuck or stranded in Brisbane? Battery Australia is here to help when you need it most. Our mobile battery service comes directly to you, saving you the hassle of towing or waiting at a workshop.</p>
-        <p style="font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:16px">Our fully equipped vans and skilled technicians are positioned across Brisbane and the Gold Coast, ready to provide quick and dependable assistance. Whether you're at home, at work, or stranded roadside, we'll be there when you need us.</p>
-        <p style="font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:28px">From quick jump starts to complete battery replacements, we aim to get you back on the road within 60 minutes &mdash; most of the time even sooner.</p>
+        <span class="eyebrow"><?php echo esc_html( ba_field( 'intro_eyebrow', $home_id ) ); ?></span>
+        <p style="font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--blue);margin-bottom:10px"><?php echo esc_html( ba_field( 'intro_lead', $home_id ) ); ?></p>
+        <h2 class="section-title" style="color:var(--red);margin-bottom:20px"><?php echo esc_html( ba_field( 'intro_title', $home_id ) ); ?></h2>
+        <div style="font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:28px"><?php echo wp_kses_post( $intro_body_html ); ?></div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <a href="tel:<?php echo esc_attr( ba_setting( 'phone_intl' ) ); ?>" class="btn btn-primary">📞 Call Now &mdash; Free</a>
           <a href="<?php echo esc_url( ba_url( 'shop' ) ); ?>" class="btn btn-blue">Browse Batteries</a>
         </div>
       </div>
       <div>
-        <img src="https://batteryaustralia.com.au/wp-content/uploads/2025/06/Battery-Photo.png" alt="Premium car batteries from Battery Australia — Century, Yuasa, Bosch, Varta, Deltec" style="width:100%;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)" loading="lazy">
+        <img src="<?php echo esc_url( $intro_image_url ); ?>" alt="<?php echo esc_attr( ba_field( 'intro_title', $home_id ) ); ?>" style="width:100%;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)" loading="lazy">
       </div>
     </div>
   </div>
@@ -107,9 +120,9 @@
   <div style="position:absolute;inset:0;background:rgba(0,0,0,.6)"></div>
   <div class="container" style="position:relative;z-index:1;text-align:center">
     <h2 style="font-family:var(--font-head);font-size:clamp(24px,4vw,40px);font-weight:900;text-transform:uppercase;color:var(--white);margin-bottom:10px">
-      Brisbane Battery Experts <span style="color:var(--red)">Support You on the Road</span>
+      <?php echo esc_html( ba_field( 'expert_title', $home_id ) ); ?> <span style="color:var(--red)"><?php echo esc_html( ba_field( 'expert_title_red', $home_id ) ); ?></span>
     </h2>
-    <p style="color:rgba(255,255,255,.7);font-size:16px;margin-bottom:40px;max-width:560px;margin-left:auto;margin-right:auto">No matter what vehicle you drive, we have the perfect battery to match.</p>
+    <p style="color:rgba(255,255,255,.7);font-size:16px;margin-bottom:40px;max-width:560px;margin-left:auto;margin-right:auto"><?php echo esc_html( ba_field( 'expert_sub', $home_id ) ); ?></p>
     <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap">
       <?php foreach ( [
         [ '📡', 'NBN Batteries',       ba_url( 'service.nbn' ) ],
@@ -143,26 +156,26 @@
 
 <?php /* ── FEATURES ────────────────────────────────────────── */ ?>
 <div class="features-grid">
-  <?php foreach ( [
-    [ '365 DAY SERVICE',         '📅', 'https://batteryaustralia.com.au/wp-content/uploads/2025/06/Brisbane-CBD.png' ],
-    [ 'FAST SERVICE (60 MIN)',   '⚡', 'https://batteryaustralia.com.au/wp-content/uploads/2025/06/Battery-Photo.png' ],
-    [ 'NO CALL OUT FEES',        '💰', 'https://batteryaustralia.com.au/wp-content/uploads/2025/06/Brisbane-CBD.png' ],
-    [ 'LOCAL FAMILY BUSINESS',   '🏠', 'https://batteryaustralia.com.au/wp-content/uploads/2025/06/Battery-Photo.png' ],
-  ] as $f ) : ?>
-  <div class="feature-card" style="background-image:url('<?php echo esc_url( $f[2] ); ?>');background-size:cover;background-position:center">
-    <div class="feature-icon"><span style="font-size:24px"><?php echo esc_html( $f[1] ); ?></span></div>
-    <div class="feature-title"><?php echo esc_html( $f[0] ); ?></div>
+  <?php for ( $i = 1; $i <= 4; $i++ ) :
+    $title = ba_field( "feature_{$i}_title", $home_id );
+    $icon  = ba_field( "feature_{$i}_icon",  $home_id );
+    $bg    = ba_field( "feature_{$i}_bg",    $home_id, 'https://batteryaustralia.com.au/wp-content/uploads/2025/06/Battery-Photo.png' );
+    if ( ! $title ) { continue; }
+  ?>
+  <div class="feature-card" style="background-image:url('<?php echo esc_url( $bg ); ?>');background-size:cover;background-position:center">
+    <div class="feature-icon"><span style="font-size:24px"><?php echo esc_html( $icon ); ?></span></div>
+    <div class="feature-title"><?php echo esc_html( $title ); ?></div>
   </div>
-  <?php endforeach; ?>
+  <?php endfor; ?>
 </div>
 
 <?php /* ── SHOP CATEGORIES ─────────────────────────────────── */ ?>
 <section style="padding:80px 0;background:var(--bg-light)">
   <div class="container">
     <div class="section-head text-center">
-      <span class="eyebrow">Shop by Type</span>
-      <h2 class="section-title">All Battery Types</h2>
-      <p class="section-sub">460+ batteries in stock &mdash; shipped Australia-wide</p>
+      <span class="eyebrow"><?php echo esc_html( ba_field( 'cats_eyebrow', $home_id ) ); ?></span>
+      <h2 class="section-title"><?php echo esc_html( ba_field( 'cats_title', $home_id ) ); ?></h2>
+      <p class="section-sub"><?php echo esc_html( ba_field( 'cats_sub', $home_id ) ); ?></p>
     </div>
     <?php
     $cat_icons = [
@@ -183,8 +196,6 @@
       </a>
       <?php endforeach; ?>
     </div>
-    <?php else : ?>
-    <p style="text-align:center;color:var(--text-muted)"><em>Categories will appear here once products are imported (Phase 4).</em></p>
     <?php endif; ?>
   </div>
 </section>
@@ -216,18 +227,18 @@ if ( $featured->have_posts() ) : ?>
 </section>
 <?php endif; wp_reset_postdata(); ?>
 
-<?php /* ── REVIEWS — placeholder data until Phase 4 migration ── */ ?>
+<?php /* ── REVIEWS ─────────────────────────────────────────── */ ?>
 <section class="reviews-section">
   <div class="container">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:0">
       <div>
-        <span class="eyebrow" style="color:rgba(255,255,255,.5)">Google Reviews</span>
-        <h2 class="reviews-title">Here's What Our <span>Customers</span> Have to Say</h2>
+        <span class="eyebrow" style="color:rgba(255,255,255,.5)"><?php echo esc_html( ba_field( 'reviews_eyebrow', $home_id ) ); ?></span>
+        <h2 class="reviews-title"><?php echo esc_html( ba_field( 'reviews_title', $home_id ) ); ?></h2>
       </div>
       <div style="text-align:right">
-        <div style="font-family:var(--font-head);font-size:48px;font-weight:900;color:#FFD700;line-height:1">5.0</div>
+        <div style="font-family:var(--font-head);font-size:48px;font-weight:900;color:#FFD700;line-height:1"><?php echo esc_html( ba_field( 'reviews_rating', $home_id ) ); ?></div>
         <div style="color:#FFD700;font-size:20px;letter-spacing:3px">★★★★★</div>
-        <div style="font-size:12px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em">Google Reviews</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em"><?php echo esc_html( ba_field( 'reviews_eyebrow', $home_id ) ); ?></div>
       </div>
     </div>
     <div class="reviews-grid">
@@ -253,25 +264,26 @@ if ( $featured->have_posts() ) : ?>
 <section style="padding:80px 0;background:var(--bg-light)">
   <div class="container">
     <div class="section-head text-center">
-      <span class="eyebrow">The Process</span>
-      <h2 class="section-title">How It Works</h2>
-      <p class="section-sub">4 simple steps to getting back on the road</p>
+      <span class="eyebrow"><?php echo esc_html( ba_field( 'hiw_eyebrow', $home_id ) ); ?></span>
+      <h2 class="section-title"><?php echo esc_html( ba_field( 'hiw_title', $home_id ) ); ?></h2>
+      <p class="section-sub"><?php echo esc_html( ba_field( 'hiw_sub', $home_id ) ); ?></p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative">
-      <?php foreach ( [
-        [ '1', 'Call or Book',     'Call ' . ba_setting( 'phone' ) . ' or fill our quick form. Tell us your location and vehicle.' ],
-        [ '2', 'We Dispatch',      'Our nearest technician is dispatched immediately with a fully stocked van.' ],
-        [ '3', 'Fitted On Site',   'Battery tested, supplied and fitted at your location. Usually done in 30 minutes.' ],
-        [ '4', 'Back on the Road', 'We test the charging system before leaving. You drive away with a 3-year warranty.' ],
-      ] as $step ) : ?>
+      <?php for ( $i = 1; $i <= 4; $i++ ) :
+        $title = ba_field( "hiw_{$i}_title", $home_id );
+        $desc  = (string) ba_field( "hiw_{$i}_desc",  $home_id );
+        // Allow %PHONE% token to expand to the current site setting.
+        $desc  = str_replace( '%PHONE%', ba_setting( 'phone' ), $desc );
+        if ( ! $title ) { continue; }
+      ?>
       <div style="text-align:center;padding:0 12px">
         <div style="width:64px;height:64px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 0 0 8px #fff,0 0 0 9px var(--border)">
-          <span style="font-family:var(--font-head);font-size:26px;font-weight:900;color:var(--white)"><?php echo esc_html( $step[0] ); ?></span>
+          <span style="font-family:var(--font-head);font-size:26px;font-weight:900;color:var(--white)"><?php echo esc_html( $i ); ?></span>
         </div>
-        <h3 style="font-family:var(--font-head);font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:10px"><?php echo esc_html( $step[1] ); ?></h3>
-        <p style="font-size:14px;color:var(--text-muted);line-height:1.65"><?php echo esc_html( $step[2] ); ?></p>
+        <h3 style="font-family:var(--font-head);font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:10px"><?php echo esc_html( $title ); ?></h3>
+        <p style="font-size:14px;color:var(--text-muted);line-height:1.65"><?php echo esc_html( $desc ); ?></p>
       </div>
-      <?php endforeach; ?>
+      <?php endfor; ?>
     </div>
   </div>
 </section>
@@ -279,10 +291,10 @@ if ( $featured->have_posts() ) : ?>
 <?php /* ── EMERGENCY BOOKING STRIP ─────────────────────────── */ ?>
 <section style="background:var(--red);padding:56px 0">
   <div class="container" style="text-align:center">
-    <h2 style="font-family:var(--font-head);font-size:clamp(28px,4vw,48px);font-weight:900;text-transform:uppercase;color:var(--white);margin-bottom:12px">Dead Battery Right Now?</h2>
-    <p style="color:rgba(255,255,255,.85);font-size:17px;margin-bottom:28px">Don't fill out a form &mdash; call us now and we'll be there in under 60 minutes.</p>
+    <h2 style="font-family:var(--font-head);font-size:clamp(28px,4vw,48px);font-weight:900;text-transform:uppercase;color:var(--white);margin-bottom:12px"><?php echo esc_html( ba_field( 'cta_title', $home_id ) ); ?></h2>
+    <p style="color:rgba(255,255,255,.85);font-size:17px;margin-bottom:28px"><?php echo esc_html( ba_field( 'cta_sub', $home_id ) ); ?></p>
     <a href="tel:<?php echo esc_attr( ba_setting( 'phone_intl' ) ); ?>" style="display:inline-flex;align-items:center;gap:12px;background:var(--white);color:var(--red);font-family:var(--font-head);font-size:clamp(24px,3vw,36px);font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding:16px 40px;border-radius:var(--radius-lg);text-decoration:none;transition:transform .2s" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">📞 <?php echo esc_html( ba_setting( 'phone' ) ); ?></a>
-    <p style="color:rgba(255,255,255,.6);font-size:13px;margin-top:16px">Available 24/7 &mdash; 365 days a year including public holidays</p>
+    <p style="color:rgba(255,255,255,.6);font-size:13px;margin-top:16px"><?php echo esc_html( ba_field( 'cta_fineprint', $home_id ) ); ?></p>
   </div>
 </section>
 

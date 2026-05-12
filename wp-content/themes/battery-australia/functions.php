@@ -12,6 +12,8 @@ define( 'BA_THEME_URI', get_stylesheet_directory_uri() );
 require_once BA_THEME_DIR . '/inc/site-settings.php';
 require_once BA_THEME_DIR . '/inc/page-meta.php';
 require_once BA_THEME_DIR . '/inc/nav-menu.php';
+require_once BA_THEME_DIR . '/inc/acf-fields.php';
+require_once BA_THEME_DIR . '/inc/admin-ux.php';
 require_once BA_THEME_DIR . '/inc/service-config.php';
 require_once BA_THEME_DIR . '/inc/shop-filters.php';
 require_once BA_THEME_DIR . '/inc/cart-drawer.php';

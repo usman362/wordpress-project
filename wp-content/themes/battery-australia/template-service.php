@@ -122,11 +122,9 @@ while ( have_posts() ) : the_post();
   <div class="container">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start">
       <div>
-        <span class="eyebrow">Brisbane's #1 Mobile Battery Service</span>
-        <h2 class="section-title" style="margin-bottom:20px">CAR BATTERY REPLACEMENT FOR ALL VEHICLES</h2>
-        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:16px">Stuck or stranded in Brisbane? Battery Australia is here to help when you need it most. Our mobile battery service comes directly to you, saving you the hassle of towing or waiting at a workshop.</p>
-        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:16px">Our fully equipped vans and skilled technicians are positioned across Brisbane and the Gold Coast, ready to provide quick and dependable assistance. Whether you're at home, at work, or stranded roadside, we'll be there when you need us.</p>
-        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:28px">From quick jump starts to complete battery replacements, we aim to get you back on the road within 60 minutes &mdash; most of the time even sooner.</p>
+        <span class="eyebrow"><?php echo esc_html( ba_field( 'svc_intro_eyebrow', get_the_ID() ) ); ?></span>
+        <h2 class="section-title" style="margin-bottom:20px"><?php echo esc_html( ba_field( 'svc_intro_h2', get_the_ID() ) ); ?></h2>
+        <div style="color:var(--text-muted);line-height:1.8;margin-bottom:28px"><?php echo wp_kses_post( ba_field( 'svc_intro_body', get_the_ID() ) ); ?></div>
 
         <h3 style="font-family:var(--font-head);font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:14px">Vehicle Makes We Service</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -178,28 +176,21 @@ while ( have_posts() ) : the_post();
       <h2 class="section-title">Common Questions</h2>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
-      <?php
-      $faqs = [
-        [ 'How quickly can you replace my battery?', 'We aim to arrive within 60 minutes or less across Brisbane and the Gold Coast. Most jobs are completed in under 30 minutes on-site.' ],
-        [ 'How much does a mobile battery replacement cost?', 'Prices vary by battery type and vehicle. We stock a wide range starting from around $140 for small vehicles. Call us for an instant quote on ' . ba_setting( 'phone' ) . ' — no hidden fees.' ],
-        [ 'Do you charge a call-out fee?', 'Absolutely not. Battery Australia charges zero call-out fees for mobile battery replacement across Brisbane and the Gold Coast.' ],
-        [ 'What battery brands do you stock?', 'We carry Century, Bosch, Varta, Yuasa, Deka, Amptron, Deltec, Remco, Optima, Trojan, Elivate Lithium, Katana and more. All premium quality batteries suitable for Australian conditions.' ],
-        [ 'Do you replace batteries on weekends and public holidays?', 'Yes! We operate 24/7, 365 days a year — including all public holidays and late nights. No surcharges for after-hours service.' ],
-        [ 'What happens if you don\'t have my battery in stock?', 'Our vans are stocked with the most common battery sizes. If we don\'t have your exact battery, we\'ll source it and get to you as quickly as possible. Call us first and we\'ll confirm availability.' ],
-        [ 'Do you offer a warranty?', 'Yes. All batteries come with a minimum 3-year manufacturer\'s warranty. Buy and fit with us to get up to 6 months additional warranty.' ],
-        [ 'Can you replace batteries for all car makes and models?', 'Yes — we service all makes including Toyota, Ford, Holden, BMW, Mercedes, Audi, Hyundai, Kia, Nissan, Mazda, Subaru, Honda, Volkswagen and many more.' ],
-      ];
-      foreach ( $faqs as $faq ) : ?>
+      <?php for ( $i = 1; $i <= 8; $i++ ) :
+        $q = (string) ba_field( "svc_faq_{$i}_q", get_the_ID() );
+        $a = (string) ba_field( "svc_faq_{$i}_a", get_the_ID() );
+        if ( $q === '' || $a === '' ) { continue; }
+      ?>
       <details style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
         <summary style="padding:16px 20px;font-family:var(--font-head);font-size:16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;list-style:none">
-          <?php echo esc_html( $faq[0] ); ?>
+          <?php echo esc_html( $q ); ?>
           <span style="color:var(--red);font-size:20px;flex-shrink:0;margin-left:12px">+</span>
         </summary>
         <div style="padding:0 20px 16px;font-size:14px;color:var(--text-muted);line-height:1.7;border-top:1px solid var(--border)">
-          <?php echo esc_html( $faq[1] ); ?>
+          <?php echo esc_html( $a ); ?>
         </div>
       </details>
-      <?php endforeach; ?>
+      <?php endfor; ?>
     </div>
   </div>
 </section>
